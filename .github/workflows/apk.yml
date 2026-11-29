@@ -1,4 +1,4 @@
-name: Build APK
+name: APK Oluştur
 
 on:
   workflow_dispatch:
@@ -18,7 +18,7 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Setup Capacitor & Android
+      - name: Capacitor ve Android Kur
         run: |
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
@@ -26,13 +26,20 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Build Debug APK
+      - name: Hata Ayıklama APK'sını Oluştur
         run: |
+          cat << 'EOF' >> android/app/build.gradle
+
+          configurations.all {
+              exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk7'
+              exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk8'
+          }
+          EOF
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Upload APK
+      - name: APK Yükle
         uses: actions/upload-artifact@v4
         with:
           name: park-ustasi-apk
